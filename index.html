@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার ই-বুক অ্যাপ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        header {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        /* ফন্ট সাইজ কন্ট্রোল এরিয়া */
+        .font-controls {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        select {
+            padding: 8px 12px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: white;
+            cursor: pointer;
+        }
+        body.dark-mode select {
+            background-color: #333;
+            color: white;
+            border-color: #555;
+        }
+        .book-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            max-width: 600px;
+            width: 100%;
+            min-height: 350px;
+            box-sizing: border-box;
+            /* ডিফল্ট ফন্ট সাইজ ভ্যারিয়েবল */
+            font-size: 18px; 
+            line-height: 1.7;
+            text-align: justify;
+        }
+        body.dark-mode .book-container {
+            background: #1e1e1e;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            max-width: 600px;
+            justify-content: space-between;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        /* ফন্ট বাটনের জন্য ছোট সাইজ */
+        .font-btn {
+            padding: 5px 12px;
+            font-size: 14px;
+            background-color: #6c757d;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        body.dark-mode button:disabled {
+            background-color: #444;
+            color: #777;
+        }
+        .theme-btn {
+            background-color: #28a745;
+        }
+        .page-indicator {
+            align-self: center;
+            font-size: 15px;
+            color: #666;
+        }
+        body.dark-mode .page-indicator {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <select id="book-selector" onchange="changeBook()">
+            <option value="story1">গল্প ১: সত্যবাদী রাখাল</option>
+            <option value="story2">গল্প ২: বুদ্ধিমান কাক</option>
+        </select>
+        <button class="theme-btn" onclick="toggleTheme()">থিম</button>
+    </header>
+
+    <!-- ফন্ট সাইজ ছোট-বড় করার নতুন বাটনসমূহ -->
+    <div class="font-controls">
+        <button class="font-btn" onclick="changeFontSize(-2)">A- (ছোট)</button>
+        <button class="font-btn" onclick="changeFontSize(2)">A+ (বড়)</button>
+    </div>
+
+    <div class="book-container" id="book-content">
+        লোড হচ্ছে...
+    </div>
+
+    <div class="controls">
+        <button id="prev-btn" onclick="prevPage()">পূর্ববর্তী</button>
+        <span class="page-indicator" id="page-num">পাতা: ১/৩</span>
+        <button id="next-btn" onclick="nextPage()">পরবর্তী</button>
+    </div>
+
+    <script>
+        const books = {
+            story1: [
+                "এক দেশে এক রাখাল બાળક ছিল। সে প্রতিদিন বনের ধারে গরু চরাত। একদিন সে গ্রামবাসীদের সাথে মজা করার সিদ্ধান্ত নিল।",
+                "সে চিৎকার করে বলল, 'বাঘ এসেছে! বাঘ এসেছে!' গ্রামবাসীরা লাঠিসোটা নিয়ে ছুটে এল, কিন্তু এসে দেখল কোনো বাঘ নেই। রাখাল হাসতে লাগল।",
+                "কয়েকদিন পর সত্যি সত্যি বাঘ এল। রাখাল চিৎকার করল, কিন্তু কেউ তাকে বাঁচাতে এল না। মিথ্যা বলার কারণে সে তার সব গরু হারাল।"
+            ],
+            story2: [
+                "এক বনে এক তৃষ্ণার্ত কাক ছিল। সে পানির খোঁজে চারদিকে উড়ছিল। অনেক খোঁজাখুঁজির পর সে একটি কলসি দেখতে পেল।",
+                "কলসিতে পানি ছিল খুব নিচে, যা কাকের নাগালের বাইরে ছিল। কাকটি তখন একটি বুদ্ধি বের করল। সে চারপাশ থেকে নুড়ি পাথর সংগ্রহ করতে লাগল।",
+                "সে একটি একটি করে পাথর কলসিতে ফেলতে থাকল। পানি ধীরে ধীরে উপরে উঠে এল। কাকটি মনের সুখে পানি পান করে উড়ে চলে গেল।"
+            ]
+        };
+
+        let currentBook = localStorage.getItem("lastReadBook") || "story1";
+        let currentPage = parseInt(localStorage.getItem("lastReadPage")) || 0;
+        let isDarkMode = localStorage.getItem("darkMode") === "true";
+        // মেমোরি থেকে ফন্ট সাইজ আনা, না থাকলে ডিফল্ট ১৮ পিক্সেল
+        let currentFontSize = parseInt(localStorage.getItem("savedFontSize")) || 18;
+
+        document.getElementById("book-selector").value = currentBook;
+
+        if (isDarkMode) {
+            document.body.classList.add("dark-mode");
+        }
+
+        function renderPage() {
+            const contentDiv = document.getElementById("book-content");
+            const activeBookData = books[currentBook];
+            
+            contentDiv.innerText = activeBookData[currentPage];
+            
+            // ফন্ট সাইজ অ্যাপ্লাই করা
+            contentDiv.style.fontSize = currentFontSize + "px";
+            
+            document.getElementById("page-num").innerText = `পাতা: ${currentPage + 1} / ${activeBookData.length}`;
+
+            document.getElementById("prev-btn").disabled = currentPage === 0;
+            document.getElementById("next-btn").disabled = currentPage === activeBookData.length - 1;
+
+            localStorage.setItem("lastReadBook", currentBook);
+            localStorage.setItem("lastReadPage", currentPage);
+        }
+
+        // ফন্ট সাইজ পরিবর্তন করার ফাংশন
+        function changeFontSize(amount) {
+            // ফন্ট সাইজ সর্বনিম্ন ১২ এবং সর্বোচ্চ ৩২ এর মধ্যে সীমাবদ্ধ রাখার লজিক
+            if (currentFontSize + amount >= 12 && currentFontSize + amount <= 32) {
+                currentFontSize += amount;
+                // মেমোরিতে নতুন ফন্ট সাইজ সেভ করা
+                localStorage.setItem("savedFontSize", currentFontSize);
+                renderPage();
+            }
+        }
+
+        function changeBook() {
+            currentBook = document.getElementById("book-selector").value;
+            currentPage = 0; 
+            renderPage();
+        }
+
+        function nextPage() {
+            if (currentPage < books[currentBook].length - 1) {
+                currentPage++;
+                renderPage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                renderPage();
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("dark-mode");
+            localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+        }
+
+        renderPage();
+    </script>
+
+</body>
+</html>
